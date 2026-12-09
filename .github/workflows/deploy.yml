@@ -37,6 +37,19 @@ jobs:
         run: |
           mkdir -p deploy/training-center
           cp -r training-center/out/. deploy/training-center/
+      - name: Prepare VOC page (inject Supabase config)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p deploy/voc
+          python3 - <<'PY'
+          import os, pathlib
+          src = pathlib.Path("voc/index.html").read_text(encoding="utf-8")
+          src = src.replace("__SUPABASE_URL__", os.environ.get("SUPABASE_URL", "").strip())
+          src = src.replace("__SUPABASE_ANON_KEY__", os.environ.get("SUPABASE_ANON_KEY", "").strip())
+          pathlib.Path("deploy/voc/index.html").write_text(src, encoding="utf-8")
+          PY
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
